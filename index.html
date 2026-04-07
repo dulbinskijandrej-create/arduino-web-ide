@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Arduino Web IDE</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.12/codemirror.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.12/theme/dracula.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.12/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.12/mode/clike/clike.min.js"></script>
+    <style>
+        body { margin: 0; background: #282a36; color: white; font-family: sans-serif; }
+        .toolbar { padding: 10px; background: #44475a; display: flex; gap: 10px; align-items: center; }
+        .CodeMirror { height: calc(100vh - 60px); font-size: 16px; }
+        button { padding: 8px 15px; cursor: pointer; border: none; border-radius: 4px; background: #50fa7b; color: #282a36; font-weight: bold; }
+        button:hover { background: #45d46a; }
+        #status { font-size: 13px; color: #f1fa8c; }
+    </style>
+</head>
+<body>
+
+<div class="toolbar">
+    <button onclick="connect()">🔌 Подключить плату</button>
+    <button onclick="compile()" style="background: #8be9fd;">🚀 Прошить</button>
+    <span id="status">Статус: не подключено</span>
+</div>
+
+<textarea id="editor">
+void setup() {
+  pinMode(13, OUTPUT);
+}
+
+void loop() {
+  digitalWrite(13, HIGH);
+  delay(1000);
+  digitalWrite(13, LOW);
+  delay(1000);
+}</textarea>
+
+<script>
+    var editor = CodeMirror.fromTextArea(document.getElementById("editor"), {
+        lineNumbers: true,
+        mode: "text/x-c++src",
+        theme: "dracula"
+    });
+
+    async function connect() {
+        try {
+            const port = await navigator.serial.requestPort();
+            await port.open({ baudRate: 115200 });
+            document.getElementById('status').innerText = "Статус: Подключено к USB!";
+        } catch (err) {
+            document.getElementById('status').innerText = "Ошибка: " + err.message;
+        }
+    }
+
+    function compile() {
+        alert("Код готов к отправке! На следующем этапе мы настроим компиляцию.");
+    }
+</script>
+
+</body>
+</html>
